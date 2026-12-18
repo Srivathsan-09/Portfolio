@@ -252,6 +252,7 @@ const categoryFolderMap = {
   nature: 'NATURE',
   architecture: 'ARCHITECTURE',
   moments: 'MOMENTS',
+  fauna: 'FAUNA',
 };
 
 // Deterministic pseudo-random interleave shuffle helper for a varied gallery grid layout
@@ -415,6 +416,13 @@ export default function Work({ isMobile = false }) {
       title: 'MOMENTS',
       image: getCoverImage('MOMENTS', '/images/Moments/IMG_20260929_200304.png'),
       offsetY: 'lg:mt-8',
+    },
+    {
+      id: 'fauna',
+      num: '05',
+      title: 'FAUNA',
+      image: '/images/Fauna/Curious Kitten in a Sunlit Garden.png',
+      offsetY: 'lg:mt-0',
     },
   ];
 
@@ -797,7 +805,7 @@ export default function Work({ isMobile = false }) {
 
             {/* Category Filter Pills Row (Smooth Horizontal Scroll with NO Visible Scrollbars) */}
             <div className="flex items-center gap-2 overflow-x-auto py-1 w-full sm:w-auto no-scrollbar scrollbar-none shrink-0">
-              {['ALL', 'PORTRAITS', 'NATURE', 'ARCHITECTURE', 'MOMENTS'].map((cat) => (
+              {['ALL', 'PORTRAITS', 'NATURE', 'ARCHITECTURE', 'MOMENTS', 'FAUNA'].map((cat) => (
                 <button
                   key={cat}
                   onClick={() => setModalFilter(cat)}

@@ -68,17 +68,23 @@ function SceneContent({
   const [isEmerged, setIsEmerged] = useState(reducedMotion);
   const isEmergedRef = useRef(reducedMotion);
 
+  const hasFivePlus = collections.length >= 5;
+
   // Dynamic Camera & Card layout coordinates: centered on mobile, right-aligned on desktop
   const cameraPos = useMemo(() => (
     isMobile
-      ? [0, 0, 0]
+      ? [0, hasFivePlus ? 0.15 : 0, 0]
       : isTablet
-      ? [0.35, 0, 0]
-      : [0.48, 0, 0]
-  ), [isMobile, isTablet]);
+      ? [0.22, hasFivePlus ? 0.28 : 0, 0]
+      : [hasFivePlus ? 0.32 : 0.48, hasFivePlus ? 0.28 : 0, 0]
+  ), [hasFivePlus, isMobile, isTablet]);
 
-  // Camera scale: large, prominent centerpiece
-  const cameraScale = isMobile ? 0.90 : isTablet ? 1.15 : 1.30;
+  // Camera scale: large, prominent centerpiece (slightly trimmed for 5+ cards to preserve breathing room)
+  const cameraScale = isMobile
+    ? (hasFivePlus ? 0.84 : 0.90)
+    : isTablet
+    ? (hasFivePlus ? 1.05 : 1.15)
+    : (hasFivePlus ? 1.18 : 1.30);
 
   // Lens emergence origin in world coordinates (front of DSLR lens barrel)
   const lensOrigin = useMemo(() => [
@@ -92,41 +98,80 @@ function SceneContent({
     const total = collections.length;
     return collections.map((_, idx) => {
       if (isMobile) {
-        // Mobile layout: Top 2 cards above camera, Bottom 2 cards below camera.
-        // Scalable for any number of cards: distributes evenly into top and bottom pairs.
-        const half = Math.ceil(total / 2);
-        const isTop = idx < half;
-        const subIdx = isTop ? idx : idx - half;
-        const col = subIdx % 2; // 0 = left, 1 = right
-        const row = Math.floor(subIdx / 2);
+        // Mobile layout: Top row above camera, remaining cards neatly in centered rows below.
+        const topCount = Math.min(2, total);
+        const isTop = idx < topCount;
 
-        const x = col === 0 ? -1.08 : 1.08;
-        const yBase = 1.62 + row * 1.55;
-        const y = isTop ? yBase : -yBase;
+        if (isTop) {
+          const x = topCount === 1 ? 0 : idx === 0 ? -1.00 : 1.00;
+          const y = hasFivePlus ? 1.88 : 1.62;
+          return {
+            pos: [x, y, 0.40],
+            rot: [0.06, idx === 0 ? 0.13 : -0.13, idx === 0 ? -0.02 : 0.02],
+            scale: hasFivePlus ? 0.76 : 1.0,
+          };
+        }
+
+        const bottomIdx = idx - topCount;
+        const bottomTotal = total - topCount;
+        const row = Math.floor(bottomIdx / 2);
+        const col = bottomIdx % 2;
+        const cardsInThisRow = Math.min(2, bottomTotal - row * 2);
+
+        const x = cardsInThisRow === 1 ? 0 : col === 0 ? -1.00 : 1.00;
+        const y = (hasFivePlus ? -1.52 : -1.62) - row * (hasFivePlus ? 1.82 : 1.55);
         const z = 0.40;
 
-        const rotX = isTop ? 0.06 : -0.05;
-        const rotY = col === 0 ? 0.13 : -0.13;
-        const rotZ = col === 0 ? -0.02 : 0.02;
+        const rotX = -0.05;
+        const rotY = cardsInThisRow === 1 ? 0 : col === 0 ? 0.13 : -0.13;
+        const rotZ = cardsInThisRow === 1 ? 0 : col === 0 ? -0.02 : 0.02;
 
-        return { pos: [x, y, z], rot: [rotX, rotY, rotZ] };
-      }
-
-      if (isTablet) {
-        const col = idx % 2;
-        const isTop = idx < 2;
         return {
-          pos: [
-            col === 0 ? -1.85 : 2.30,
-            isTop ? 1.25 : -1.25,
-            0.42,
-          ],
-          rot: [isTop ? 0.05 : -0.04, col === 0 ? 0.20 : -0.20, col === 0 ? -0.03 : 0.03],
+          pos: [x, y, z],
+          rot: [rotX, rotY, rotZ],
+          scale: hasFivePlus ? 0.76 : 1.0,
         };
       }
 
-      // Desktop layout: cards framing the central camera symmetrically
-      // Right-side cards brought inward to X=2.65 so full card is completely visible with ample margin
+      if (isTablet) {
+        if (total === 5) {
+          const tabletFive = [
+            { pos: [-1.88, 1.58, 0.42], rot: [0.05, 0.20, -0.03], scale: 0.78 },
+            { pos: [2.22, 1.58, 0.42], rot: [0.05, -0.20, 0.03], scale: 0.78 },
+            { pos: [-1.96, -0.45, 0.42], rot: [-0.03, 0.20, 0.02], scale: 0.78 },
+            { pos: [2.30, -0.45, 0.42], rot: [-0.03, -0.20, -0.02], scale: 0.78 },
+            { pos: [0.17, -2.02, 0.46], rot: [-0.06, 0.0, 0.0], scale: 0.78 },
+          ];
+          return tabletFive[idx];
+        }
+
+        const col = idx % 2;
+        const isTop = Math.floor(idx / 2) % 2 === 0;
+        const rowOffset = Math.floor(idx / 4) * 0.4;
+        return {
+          pos: [
+            col === 0 ? -1.85 : 2.30,
+            (isTop ? 1.25 : -1.25) + (isTop ? rowOffset : -rowOffset),
+            0.42,
+          ],
+          rot: [isTop ? 0.05 : -0.04, col === 0 ? 0.20 : -0.20, col === 0 ? -0.03 : 0.03],
+          scale: 1.0,
+        };
+      }
+
+      // Desktop layout: 5-card showcase arch framing the central DSLR camera with zero overlap
+      if (total === 5) {
+        const desktopFive = [
+          { pos: [-2.05, 1.62, 0.48], rot: [0.05, 0.22, -0.03], scale: 0.82 },
+          { pos: [2.40, 1.62, 0.48], rot: [0.05, -0.22, 0.03], scale: 0.82 },
+          { pos: [-2.15, -0.45, 0.48], rot: [-0.03, 0.22, 0.02], scale: 0.82 },
+          { pos: [2.50, -0.45, 0.48], rot: [-0.03, -0.22, -0.02], scale: 0.82 },
+          { pos: [0.18, -2.05, 0.50], rot: [-0.06, 0.0, 0.0], scale: 0.82 },
+        ];
+        return desktopFive[idx];
+      }
+
+      // Fallback symmetric layout for 4 (or other counts)
       const side = idx % 2 === 0 ? 'left' : 'right';
       const isTop = Math.floor(idx / 2) % 2 === 0;
       const rowOffset = Math.floor(idx / 4) * 0.4;
@@ -137,9 +182,9 @@ function SceneContent({
       const rotY = side === 'left' ? 0.22 : -0.22;
       const rotZ = side === 'left' ? -0.03 : 0.03;
 
-      return { pos: [x, y, z], rot: [rotX, rotY, rotZ] };
+      return { pos: [x, y, z], rot: [rotX, rotY, rotZ], scale: 1.0 };
     });
-  }, [collections, isMobile, isTablet]);
+  }, [collections, hasFivePlus, isMobile, isTablet]);
 
   // Direct animation refs for camera assembly and aperture
   const cameraAnimRef = useRef({
@@ -148,7 +193,7 @@ function SceneContent({
     glow: 2.5,
   });
 
-  // Direct animation refs for the 4 floating cards (emergence position & scale)
+  // Direct animation refs for the floating cards (emergence position & scale)
   const cardsAnimRef = useRef(
     collections.map((_, idx) => ({
       x: reducedMotion ? (targetCoordinates[idx]?.pos[0] ?? lensOrigin[0]) : lensOrigin[0],
@@ -166,9 +211,10 @@ function SceneContent({
     for (let i = 0; i < collections.length; i++) {
       const group = cardOuterGroupRefs.current[i];
       const anim = cardsAnimRef.current[i];
+      const baseScale = targetCoordinates[i]?.scale ?? 1.0;
       if (group && anim) {
         group.position.set(anim.x, anim.y, anim.z);
-        group.scale.setScalar(anim.scale);
+        group.scale.setScalar(anim.scale * baseScale);
         group.visible = anim.scale > 0.008;
       }
     }
@@ -348,7 +394,7 @@ function SceneContent({
         />
       </group>
 
-      {/* Four Photography Collections Floating Cards */}
+      {/* Photography Collections Floating Cards */}
       {collections.map((item, idx) => {
         const target = targetCoordinates[idx];
         return (
@@ -356,7 +402,7 @@ function SceneContent({
             key={item.id}
             ref={(el) => (cardOuterGroupRefs.current[idx] = el)}
             position={lensOrigin}
-            scale={reducedMotion ? 1.0 : 0.001}
+            scale={reducedMotion ? (target?.scale ?? 1.0) : 0.001}
             visible={reducedMotion}
           >
             <EmergingCard
@@ -428,6 +474,8 @@ export default function CameraScene({ collections, openGalleryModal, isMobile: i
     return () => observer.disconnect();
   }, []);
 
+  const hasFivePlus = collections.length >= 5;
+
   return (
     <div
       ref={containerRef}
@@ -436,8 +484,16 @@ export default function CameraScene({ collections, openGalleryModal, isMobile: i
       <Canvas
         frameloop={isSectionInView ? 'always' : 'demand'}
         camera={{
-          position: [0, 0, isMobile ? 8.9 : isTablet ? 8.6 : 8.8],
-          fov: isMobile ? 54 : isTablet ? 48 : 46,
+          position: [
+            0,
+            0,
+            isMobile
+              ? (hasFivePlus ? 10.6 : 8.9)
+              : isTablet
+              ? (hasFivePlus ? 9.4 : 8.6)
+              : (hasFivePlus ? 9.4 : 8.8),
+          ],
+          fov: isMobile ? (hasFivePlus ? 56 : 54) : isTablet ? 48 : 46,
         }}
         gl={{
           antialias: !isMobile, // Disable expensive MSAA on mobile for 2x performance
