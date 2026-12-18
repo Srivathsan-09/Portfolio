@@ -3,6 +3,13 @@ import { createPortal } from 'react-dom';
 import { ArrowRight, X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import {
+  cacheImageInStorage,
+  isImageCachedInMemory,
+  normalizeImageUrl,
+  preloadImage,
+  preloadImageBatch,
+} from '../utils/imageCache';
 const CameraScene = React.lazy(() => import('./work3d/CameraScene'));
 
 function CameraSceneSkeleton() {
@@ -32,6 +39,18 @@ function ModalGalleryCard({ item, index = 0, onClick }) {
   const lightSweepRef = useRef(null);
   const curtainPanelsRef = useRef([]);
   const rafId = useRef(null);
+  const [isLoaded, setIsLoaded] = useState(() => isImageCachedInMemory(item.src));
+  const encodedSrc = normalizeImageUrl(item.src);
+
+  useEffect(() => {
+    const imgEl = imgRef.current;
+    if (imgEl && imgEl.complete && imgEl.naturalWidth > 0) {
+      setIsLoaded(true);
+      cacheImageInStorage(item.src);
+    } else {
+      setIsLoaded(isImageCachedInMemory(item.src));
+    }
+  }, [item.src]);
 
   const aspectClass = 'aspect-[3/4]';
 
@@ -167,15 +186,29 @@ function ModalGalleryCard({ item, index = 0, onClick }) {
       className={`gallery-photo-card relative w-full max-w-[340px] sm:max-w-none mx-auto ${aspectClass} rounded-2xl overflow-hidden border border-white/10 cursor-pointer group card-border-glow bg-[#0d0d0d] shadow-2xl transform-gpu transition-all duration-300 preserve-3d will-change-transform`}
       style={{ transformStyle: 'preserve-3d', willChange: 'transform' }}
     >
+      {/* Subtle Shimmer Placeholder while photo downloads */}
+      {!isLoaded && (
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-br from-[#141418] via-[#1c1a15] to-[#0f0f12] animate-pulse pointer-events-none z-0"
+        />
+      )}
+
       {/* High-Resolution Photography Image */}
       <img
         ref={imgRef}
-        src={item.src}
+        src={encodedSrc}
         alt={`Srivathsan ${item.category} photograph ${index + 1}`}
-        loading={index < 8 ? 'eager' : 'lazy'}
-        fetchPriority={index < 4 ? 'high' : 'auto'}
+        loading={index < 12 ? 'eager' : 'lazy'}
+        fetchPriority={index < 6 ? 'high' : 'auto'}
         decoding="async"
-        className="w-full h-full object-cover transform-gpu transition-transform duration-500 ease-out will-change-transform"
+        onLoad={() => {
+          setIsLoaded(true);
+          cacheImageInStorage(item.src);
+        }}
+        className={`w-full h-full object-cover transform-gpu transition-all duration-500 ease-out will-change-transform ${
+          isLoaded ? 'opacity-100' : 'opacity-0'
+        }`}
       />
 
       {/* Dynamic Specular Glare Layer */}
@@ -347,10 +380,43 @@ if (targetIdx > 0) {
 
 const galleryItems = initialGallery;
 
-const getCoverImage = (catTitle, defaultFallback) => {
-  const item = galleryItems.find((img) => img.category === catTitle);
-  return item ? item.src : defaultFallback;
-};
+const WORK_COLLECTION_COVERS = [
+  {
+    id: 'portraits',
+    num: '01',
+    title: 'PORTRAITS',
+    image: '/images/Celebrities/1.webp',
+    offsetY: 'lg:mt-0',
+  },
+  {
+    id: 'nature',
+    num: '02',
+    title: 'NATURE',
+    image: '/images/Nature/1.webp',
+    offsetY: 'lg:mt-8',
+  },
+  {
+    id: 'architecture',
+    num: '03',
+    title: 'ARCHITECTURE',
+    image: '/images/Architecture/IMG_20260831_005035.webp',
+    offsetY: 'lg:mt-0',
+  },
+  {
+    id: 'moments',
+    num: '04',
+    title: 'MOMENTS',
+    image: '/images/Moments/IMG_20260929_200304.webp',
+    offsetY: 'lg:mt-8',
+  },
+  {
+    id: 'fauna',
+    num: '05',
+    title: 'FAUNA',
+    image: '/images/Fauna/Curious Kitten in a Sunlit Garden.webp',
+    offsetY: 'lg:mt-0',
+  },
+];
 
 export default function Work({ isMobile = false }) {
   const [activeCategoryModal, setActiveCategoryModal] = useState(false);
@@ -388,47 +454,39 @@ export default function Work({ isMobile = false }) {
     return () => observer.disconnect();
   }, []);
 
-  const workCards = [
-    {
-      id: 'portraits',
-      num: '01',
-      title: 'PORTRAITS',
-      image: '/images/Celebrities/1.webp',
-      offsetY: 'lg:mt-0',
-    },
-    {
-      id: 'nature',
-      num: '02',
-      title: 'NATURE',
-      image: getCoverImage('NATURE', '/images/Nature/1.webp'),
-      offsetY: 'lg:mt-8',
-    },
-    {
-      id: 'architecture',
-      num: '03',
-      title: 'ARCHITECTURE',
-      image: getCoverImage('ARCHITECTURE', '/images/Architecture/IMG_20260831_005035.webp'),
-      offsetY: 'lg:mt-0',
-    },
-    {
-      id: 'moments',
-      num: '04',
-      title: 'MOMENTS',
-      image: getCoverImage('MOMENTS', '/images/Moments/IMG_20260929_200304.png'),
-      offsetY: 'lg:mt-8',
-    },
-    {
-      id: 'fauna',
-      num: '05',
-      title: 'FAUNA',
-      image: '/images/Fauna/Curious Kitten in a Sunlit Garden.png',
-      offsetY: 'lg:mt-0',
-    },
-  ];
+  const workCards = WORK_COLLECTION_COVERS;
+
+  // Preload & cache all 5 3D cover images immediately so they display instantaneously
+  useEffect(() => {
+    WORK_COLLECTION_COVERS.forEach((card) => {
+      preloadImage(card.image, { highPriority: true });
+    });
+  }, []);
 
   const filteredGallery = modalFilter === 'ALL'
     ? galleryItems
     : galleryItems.filter((item) => item.category === modalFilter);
+
+  // Cache every photo in the opened category into browser RAM + Cache Storage
+  useEffect(() => {
+    if (!activeCategoryModal) return;
+    preloadImageBatch(
+      filteredGallery.map((item) => item.src),
+      4
+    );
+  }, [activeCategoryModal, filteredGallery]);
+
+  // Preload previous & next lightbox photos for instant arrow-key browsing
+  useEffect(() => {
+    if (!selectedPhoto || !filteredGallery.length) return;
+    cacheImageInStorage(selectedPhoto.src);
+    const currentIndex = filteredGallery.findIndex((p) => p.id === selectedPhoto.id);
+    if (currentIndex === -1) return;
+    const prevItem = filteredGallery[(currentIndex - 1 + filteredGallery.length) % filteredGallery.length];
+    const nextItem = filteredGallery[(currentIndex + 1) % filteredGallery.length];
+    if (prevItem) preloadImage(prevItem.src, { highPriority: true });
+    if (nextItem) preloadImage(nextItem.src, { highPriority: true });
+  }, [selectedPhoto, filteredGallery]);
 
   const openGalleryModal = (catId = 'ALL') => {
     setModalFilter(catId.toUpperCase());
@@ -930,7 +988,7 @@ export default function Work({ isMobile = false }) {
             className="relative max-h-[85vh] max-w-[85vw] flex flex-col items-center z-30 will-change-transform"
           >
             <img
-              src={selectedPhoto.src}
+              src={normalizeImageUrl(selectedPhoto.src)}
               alt={`Srivathsan ${selectedPhoto.category} photograph`}
               loading="eager"
               decoding="async"

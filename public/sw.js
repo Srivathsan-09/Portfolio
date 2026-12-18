@@ -1,6 +1,6 @@
-const CACHE_NAME = 'portfolio-cache-v10';
+const CACHE_NAME = 'portfolio-cache-v11';
 
-// Critical core assets to pre-cache immediately on service worker installation
+// Critical core assets & 3D collection covers to pre-cache immediately on service worker installation
 const PRECACHE_ASSETS = [
   '/',
   '/index.html',
@@ -12,6 +12,11 @@ const PRECACHE_ASSETS = [
   '/images/hero.webp',
   '/images/hero.png',
   '/images/hero-mobile.jpg',
+  '/images/Celebrities/1.webp',
+  '/images/Nature/1.webp',
+  '/images/Architecture/IMG_20260831_005035.webp',
+  '/images/Moments/IMG_20260929_200304.webp',
+  '/images/Fauna/Curious%20Kitten%20in%20a%20Sunlit%20Garden.webp',
 ];
 
 // Regex filters for resource categories
@@ -105,12 +110,15 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // STRATEGY C: Photographs & Image Assets — Stale-While-Revalidate (Instant display + silent refresh)
+  // STRATEGY C: Photographs & Image Assets — Cache-First (0ms repeat loads once opened!)
   if (IMAGE_REGEX.test(url.pathname) || url.pathname.includes('/images/')) {
     event.respondWith(
       caches.open(CACHE_NAME).then((cache) => {
         return cache.match(request).then((cachedResponse) => {
-          const fetchPromise = fetch(request)
+          if (cachedResponse) {
+            return cachedResponse;
+          }
+          return fetch(request)
             .then((networkResponse) => {
               if (networkResponse && networkResponse.status === 200) {
                 cache.put(request, networkResponse.clone());
@@ -118,8 +126,6 @@ self.addEventListener('fetch', (event) => {
               return networkResponse;
             })
             .catch(() => cachedResponse);
-
-          return cachedResponse || fetchPromise;
         });
       })
     );

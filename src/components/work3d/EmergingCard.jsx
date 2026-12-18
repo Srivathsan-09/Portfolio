@@ -1,8 +1,49 @@
 import React, { useRef, useState, useEffect } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import * as THREE from 'three';
 import { ArrowRight, Sparkles } from 'lucide-react';
+import { cacheImageInStorage, normalizeImageUrl } from '../../utils/imageCache';
+
+// Shared persistent GPU texture cache so cover images load once and render instantly across remounts
+const sharedTextureCache = new Map();
+const sharedTexturePromises = new Map();
+
+function loadCachedTexture(src) {
+  const url = normalizeImageUrl(src);
+  if (sharedTextureCache.has(url)) {
+    return Promise.resolve(sharedTextureCache.get(url));
+  }
+  if (sharedTexturePromises.has(url)) {
+    return sharedTexturePromises.get(url);
+  }
+
+  const promise = new Promise((resolve, reject) => {
+    const loader = new THREE.TextureLoader();
+    loader.setCrossOrigin('anonymous');
+    loader.load(
+      url,
+      (loadedTex) => {
+        loadedTex.colorSpace = THREE.SRGBColorSpace;
+        loadedTex.generateMipmaps = true;
+        loadedTex.minFilter = THREE.LinearMipmapLinearFilter;
+        loadedTex.needsUpdate = true;
+        sharedTextureCache.set(url, loadedTex);
+        sharedTexturePromises.delete(url);
+        cacheImageInStorage(url);
+        resolve(loadedTex);
+      },
+      undefined,
+      (err) => {
+        sharedTexturePromises.delete(url);
+        reject(err);
+      }
+    );
+  });
+
+  sharedTexturePromises.set(url, promise);
+  return promise;
+}
 
 /**
  * 3D Floating Photograph Card that physically emerges from the camera lens
@@ -23,30 +64,50 @@ export default function EmergingCard({
   isEmerged = false,
 }) {
   const cardGroupRef = useRef();
-  const [texture, setTexture] = useState(null);
+  const { invalidate } = useThree();
+  const [texture, setTexture] = useState(() => {
+    const url = normalizeImageUrl(item.image);
+    return sharedTextureCache.get(url) || null;
+  });
   const [hovered, setHovered] = useState(false);
 
-  // Load high-resolution photograph texture with sRGB color space & cleanup
+  // Load high-resolution photograph texture with shared cache, URL encoding, retry & immediate repaint
   useEffect(() => {
-    let activeTex = null;
-    const loader = new THREE.TextureLoader();
-    loader.load(
-      item.image,
-      (loadedTex) => {
-        loadedTex.colorSpace = THREE.SRGBColorSpace;
-        loadedTex.generateMipmaps = true;
-        loadedTex.minFilter = THREE.LinearMipmapLinearFilter;
-        activeTex = loadedTex;
-        setTexture(loadedTex);
-      },
-      undefined,
-      (err) => console.warn(`Could not load texture for ${item.title}:`, err)
-    );
-    return () => {
-      document.body.style.cursor = 'auto';
-      if (activeTex) activeTex.dispose();
+    let cancelled = false;
+    let retryTimer = null;
+    const url = normalizeImageUrl(item.image);
+
+    if (sharedTextureCache.has(url)) {
+      setTexture(sharedTextureCache.get(url));
+      invalidate();
+      return;
+    }
+
+    const attemptLoad = (retriesLeft) => {
+      loadCachedTexture(item.image)
+        .then((loadedTex) => {
+          if (cancelled) return;
+          setTexture(loadedTex);
+          invalidate();
+        })
+        .catch((err) => {
+          if (cancelled) return;
+          if (retriesLeft > 0) {
+            retryTimer = setTimeout(() => attemptLoad(retriesLeft - 1), 600);
+          } else {
+            console.warn(`Could not load texture for ${item.title}:`, err);
+          }
+        });
     };
-  }, [item.image, item.title]);
+
+    attemptLoad(1);
+
+    return () => {
+      cancelled = true;
+      if (retryTimer) clearTimeout(retryTimer);
+      document.body.style.cursor = 'auto';
+    };
+  }, [invalidate, item.image, item.title]);
 
   // Frame loop for floating idle physics, mouse hover smoothing, and cinematic card selection
   useFrame((state, delta) => {
@@ -138,12 +199,13 @@ export default function EmergingCard({
         <planeGeometry args={[1.40, 1.90]} />
         {texture ? (
           <meshBasicMaterial
+            key="cover-loaded"
             map={texture}
             transparent={true}
             opacity={isOtherSelected ? 0.15 : isOtherHovered ? 0.55 : 1.0}
           />
         ) : (
-          <meshStandardMaterial color="#1a1a20" roughness={0.8} />
+          <meshStandardMaterial key="cover-placeholder" color="#1a1a20" roughness={0.8} />
         )}
       </mesh>
 
