@@ -63,10 +63,11 @@ function SceneContent({
   isTablet,
   reducedMotion,
 }) {
+  const isStatic = reducedMotion || isMobile;
   const [hoveredIdx, setHoveredIdx] = useState(null);
   const [activeCardClick, setActiveCardClick] = useState(null);
-  const [isEmerged, setIsEmerged] = useState(reducedMotion);
-  const isEmergedRef = useRef(reducedMotion);
+  const [isEmerged, setIsEmerged] = useState(isStatic);
+  const isEmergedRef = useRef(isStatic);
 
   const hasFivePlus = collections.length >= 5;
 
@@ -188,18 +189,18 @@ function SceneContent({
 
   // Direct animation refs for camera assembly and aperture
   const cameraAnimRef = useRef({
-    assembly: reducedMotion ? 1.0 : 0.0,
-    aperture: reducedMotion ? 1.0 : 0.1,
+    assembly: isStatic ? 1.0 : 0.0,
+    aperture: isStatic ? 1.0 : 0.1,
     glow: 2.5,
   });
 
   // Direct animation refs for the floating cards (emergence position & scale)
   const cardsAnimRef = useRef(
     collections.map((_, idx) => ({
-      x: reducedMotion ? (targetCoordinates[idx]?.pos[0] ?? lensOrigin[0]) : lensOrigin[0],
-      y: reducedMotion ? (targetCoordinates[idx]?.pos[1] ?? lensOrigin[1]) : lensOrigin[1],
-      z: reducedMotion ? (targetCoordinates[idx]?.pos[2] ?? lensOrigin[2]) : lensOrigin[2],
-      scale: reducedMotion ? 1.0 : 0.001,
+      x: isStatic ? (targetCoordinates[idx]?.pos[0] ?? lensOrigin[0]) : lensOrigin[0],
+      y: isStatic ? (targetCoordinates[idx]?.pos[1] ?? lensOrigin[1]) : lensOrigin[1],
+      z: isStatic ? (targetCoordinates[idx]?.pos[2] ?? lensOrigin[2]) : lensOrigin[2],
+      scale: isStatic ? 1.0 : 0.001,
     }))
   );
 
@@ -220,17 +221,23 @@ function SceneContent({
     }
   });
 
-  // ScrollTrigger Bidirectional Scroll Scrubbing Timeline
+  // ScrollTrigger Bidirectional Scroll Scrubbing Timeline (disabled on mobile for instant static view)
   useEffect(() => {
-    if (reducedMotion) {
+    if (isStatic) {
       cameraAnimRef.current = { assembly: 1.0, aperture: 1.0, glow: 2.5 };
       collections.forEach((_, idx) => {
         const target = targetCoordinates[idx];
+        const group = cardOuterGroupRefs.current[idx];
         if (cardsAnimRef.current[idx] && target) {
           cardsAnimRef.current[idx].x = target.pos[0];
           cardsAnimRef.current[idx].y = target.pos[1];
           cardsAnimRef.current[idx].z = target.pos[2];
           cardsAnimRef.current[idx].scale = 1.0;
+        }
+        if (group && target) {
+          group.position.set(target.pos[0], target.pos[1], target.pos[2]);
+          group.scale.setScalar(target.scale ?? 1.0);
+          group.visible = true;
         }
       });
       setIsEmerged(true);
@@ -348,10 +355,14 @@ function SceneContent({
       st?.kill();
       tl.kill();
     };
-  }, [cameraPos, collections, isMobile, lensOrigin, reducedMotion, targetCoordinates]);
+  }, [cameraPos, collections, isMobile, isStatic, lensOrigin, targetCoordinates]);
 
-  // Handle cinematic card selection transition into that specific gallery modal
+  // Handle cinematic card selection transition into that specific gallery modal (instant on mobile)
   const handleCardClick = (categoryTitle, idx) => {
+    if (isMobile) {
+      openGalleryModal(categoryTitle);
+      return;
+    }
     setActiveCardClick(idx);
     setTimeout(() => {
       openGalleryModal(categoryTitle);
@@ -388,7 +399,7 @@ function SceneContent({
       {/* Central DSLR Camera */}
       <group position={cameraPos} scale={cameraScale}>
         <RealisticDSLRCamera
-          reducedMotion={reducedMotion}
+          reducedMotion={isStatic}
           showHand={false}
           cameraAnimRef={cameraAnimRef}
         />
@@ -401,9 +412,9 @@ function SceneContent({
           <group
             key={item.id}
             ref={(el) => (cardOuterGroupRefs.current[idx] = el)}
-            position={lensOrigin}
-            scale={reducedMotion ? (target?.scale ?? 1.0) : 0.001}
-            visible={reducedMotion}
+            position={isStatic ? target.pos : lensOrigin}
+            scale={isStatic ? (target?.scale ?? 1.0) : 0.001}
+            visible={isStatic}
           >
             <EmergingCard
               item={item}
@@ -415,7 +426,7 @@ function SceneContent({
               onHover={(i) => setHoveredIdx(i)}
               onUnhover={() => setHoveredIdx(null)}
               onClick={() => handleCardClick(item.title, idx)}
-              reducedMotion={reducedMotion}
+              reducedMotion={isStatic}
               isEmerged={isEmerged}
             />
           </group>
@@ -482,7 +493,7 @@ export default function CameraScene({ collections, openGalleryModal, isMobile: i
       className="relative w-full h-[560px] sm:h-[760px] lg:h-[750px] xl:h-[790px] select-none"
     >
       <Canvas
-        frameloop={isSectionInView ? 'always' : 'demand'}
+        frameloop={isMobile ? 'demand' : isSectionInView ? 'always' : 'demand'}
         camera={{
           position: [
             0,

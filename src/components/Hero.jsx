@@ -55,6 +55,9 @@ export default function Hero({ scrollToSection }) {
   ];
 
   useEffect(() => {
+    // Disable scroll parallax & fade animation on mobile
+    if (window.innerWidth < 768) return;
+
     const ctx = gsap.context(() => {
       // Smooth Scroll Parallax Fade Out on scroll down
       const scrollTargets = [
@@ -105,7 +108,7 @@ export default function Hero({ scrollToSection }) {
       ref={sectionRef}
       id="hero"
       onMouseMove={handleMouseMove}
-      className="relative min-h-[82svh] sm:min-h-screen w-full flex items-center overflow-hidden bg-[#080808]"
+      className="relative min-h-[100svh] w-full flex items-center overflow-hidden bg-[#080808]"
     >
       {/* =========================================================================
           CINEMATIC HERO BACKGROUND WITH MULTI-PANEL CURTAIN REVEAL

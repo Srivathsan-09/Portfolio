@@ -31,6 +31,32 @@ export default function StoryStrip() {
     const isMobile = window.innerWidth < 768;
     const isDesktop = window.innerWidth >= 1024 && !window.matchMedia('(pointer: coarse)').matches;
 
+    // Mobile: completely static, full visibility, zero scroll pinning or 3D animations
+    if (isMobile) {
+      const staticTargets = [
+        line1Ref.current,
+        storyBoxRef.current,
+        line3Ref.current,
+        soulBoxRef.current,
+        ...storyCharRefs.current,
+        ...soulCharRefs.current,
+      ].filter(Boolean);
+      gsap.set(staticTargets, {
+        opacity: 1,
+        scale: 1,
+        x: 0,
+        y: 0,
+        z: 0,
+        rotateX: 0,
+        rotateY: 0,
+        rotateZ: 0,
+        clearProps: 'transform',
+      });
+      if (glowAmberRef.current) gsap.set(glowAmberRef.current, { opacity: 0.7 });
+      if (glowOrangeRef.current) gsap.set(glowOrangeRef.current, { opacity: 0.7 });
+      return;
+    }
+
     const ctx = gsap.context(() => {
       // Scale Z-depth offsets for mobile safety
       const zScale = isMobile ? 0.35 : 1.0;
@@ -384,20 +410,20 @@ export default function StoryStrip() {
   }, []);
 
   return (
-    <section ref={sectionRef} id="story" className="relative h-[140vh] my-0 overflow-visible select-none bg-[#080808]">
+    <section ref={sectionRef} id="story" className="relative min-h-[100svh] md:h-[140vh] my-0 overflow-visible select-none bg-[#080808]">
       {/* 
-        PINNED VIEWPORT CONTAINER (Sticky 100vh)
-        Scroll controls 3D animation timeline via GSAP ScrollTrigger scrub
+        PINNED VIEWPORT CONTAINER (Static full-screen on mobile, sticky 100vh on desktop)
+        Scroll controls 3D animation timeline via GSAP ScrollTrigger scrub on desktop
       */}
       <div
         ref={pinContainerRef}
-        className="sticky top-0 h-screen w-full flex items-center justify-center overflow-hidden perspective-[1200px] pointer-events-auto transform-gpu bg-[#080808]"
+        className="relative md:sticky md:top-0 min-h-[100svh] md:h-screen w-full flex items-center justify-center overflow-hidden perspective-[1200px] pointer-events-auto transform-gpu bg-[#080808]"
         style={{ perspective: '1200px' }}
       >
         {/* Seamless top blend with Work section (#080808) */}
-        <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-[#080808] via-[#080808]/90 to-transparent pointer-events-none z-20" />
+        <div className="absolute inset-x-0 top-0 h-12 sm:h-40 bg-gradient-to-b from-[#080808] via-[#080808]/50 sm:via-[#080808]/90 to-transparent pointer-events-none z-20" />
         {/* Seamless bottom blend with Contact section (#080808) */}
-        <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#080808] via-[#080808]/90 to-transparent pointer-events-none z-20" />
+        <div className="absolute inset-x-0 bottom-0 h-12 sm:h-40 bg-gradient-to-t from-[#080808] via-[#080808]/50 sm:via-[#080808]/90 to-transparent pointer-events-none z-20" />
 
         {/* Layer 1: Background Depth Spotlights */}
         <div

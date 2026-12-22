@@ -54,12 +54,19 @@ function ModalGalleryCard({ item, index = 0, onClick }) {
 
   const aspectClass = 'aspect-[3/4]';
 
-  // Multi-Panel Curtain Reveal & Warm Light Sweep on Card Mount / Filter Change
+  // Multi-Panel Curtain Reveal & Warm Light Sweep on Card Mount / Filter Change (desktop only)
   useEffect(() => {
     const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (isReduced) {
+    const isMobileViewport = window.innerWidth < 768;
+    if (isReduced || isMobileViewport) {
       if (curtainPanelsRef.current) {
         gsap.set(curtainPanelsRef.current.filter(Boolean), { scaleY: 0 });
+      }
+      if (imgRef.current) {
+        gsap.set(imgRef.current, { scale: 1.0 });
+      }
+      if (lightSweepRef.current) {
+        gsap.set(lightSweepRef.current, { opacity: 0 });
       }
       return;
     }
@@ -183,7 +190,7 @@ function ModalGalleryCard({ item, index = 0, onClick }) {
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
       data-cursor="view"
-      className={`gallery-photo-card relative w-full max-w-[340px] sm:max-w-none mx-auto ${aspectClass} rounded-2xl overflow-hidden border border-white/10 cursor-pointer group card-border-glow bg-[#0d0d0d] shadow-2xl transform-gpu transition-all duration-300 preserve-3d will-change-transform`}
+      className={`gallery-photo-card relative w-full mx-auto ${aspectClass} rounded-xl sm:rounded-2xl overflow-hidden border border-white/10 cursor-pointer group card-border-glow bg-[#0d0d0d] shadow-2xl transform-gpu transition-all duration-300 preserve-3d will-change-transform`}
       style={{ transformStyle: 'preserve-3d', willChange: 'transform' }}
     >
       {/* Subtle Shimmer Placeholder while photo downloads */}
@@ -266,7 +273,7 @@ function ModalGalleryCard({ item, index = 0, onClick }) {
       </div>
 
       {/* Glowing Neon Border Ring & Elegant Orange Hover Glow */}
-      <div className="absolute inset-0 rounded-2xl border border-white/10 group-hover:border-[#FF9800]/70 group-hover:shadow-[0_0_25px_rgba(255,152,0,0.45)] transition-all pointer-events-none z-20" />
+      <div className="absolute inset-0 rounded-xl sm:rounded-2xl border border-white/10 group-hover:border-[#FF9800]/70 group-hover:shadow-[0_0_25px_rgba(255,152,0,0.45)] transition-all pointer-events-none z-20" />
     </div>
   );
 }
@@ -572,11 +579,11 @@ export default function Work({ isMobile = false }) {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [activeCategoryModal, selectedPhoto, handleNextPhoto, handlePrevPhoto]);
 
-  // Subtle Lightbox image transition when navigating between photographs
+  // Subtle Lightbox image transition when navigating between photographs (desktop only)
   useEffect(() => {
     if (!selectedPhoto || !lightboxImgRef.current) return;
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) return;
+    if (prefersReduced || isMobile) return;
 
     gsap.fromTo(
       lightboxImgRef.current,
@@ -591,9 +598,9 @@ export default function Work({ isMobile = false }) {
         ease: 'power2.out',
       }
     );
-  }, [selectedPhoto]);
+  }, [selectedPhoto, isMobile]);
 
-  // 1. STAGGERED IMAGE REVEAL & 5. FILM-STRIP CATEGORY FILTER TRANSITIONS
+  // 1. STAGGERED IMAGE REVEAL & 5. FILM-STRIP CATEGORY FILTER TRANSITIONS (desktop only)
   useEffect(() => {
     if (!activeCategoryModal || !gridRef.current) {
       prevModalStateRef.current = activeCategoryModal;
@@ -603,10 +610,13 @@ export default function Work({ isMobile = false }) {
     const cards = gridRef.current.children;
     if (!cards || cards.length === 0) return;
 
-    if (prefersReduced) {
+    if (prefersReduced || isMobile) {
       gsap.set(cards, { opacity: 1, x: 0, y: 0, scale: 1, rotationZ: 0, rotateY: 0, filter: 'blur(0px)' });
       prevFilterRef.current = modalFilter;
       prevModalStateRef.current = activeCategoryModal;
+      if (modalScrollRef.current) {
+        modalScrollRef.current.scrollTop = 0;
+      }
       return;
     }
 
@@ -672,13 +682,13 @@ export default function Work({ isMobile = false }) {
         }
       );
     }
-  }, [activeCategoryModal, modalFilter]);
+  }, [activeCategoryModal, modalFilter, isMobile]);
 
-  // 6. SCROLL ANIMATIONS: Reveal gallery rows as they enter the viewport
+  // 6. SCROLL ANIMATIONS: Reveal gallery rows as they enter the viewport (desktop only)
   useEffect(() => {
     if (!activeCategoryModal || !modalScrollRef.current) return;
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) return;
+    if (prefersReduced || isMobile) return;
 
     const cards = modalScrollRef.current.querySelectorAll('.gallery-photo-card');
     if (!cards.length) return;
@@ -716,7 +726,7 @@ export default function Work({ isMobile = false }) {
     });
 
     return () => observer.disconnect();
-  }, [activeCategoryModal, modalFilter]);
+  }, [activeCategoryModal, modalFilter, isMobile]);
 
   useEffect(() => {
     // Keep header content immediately visible without redundant scroll-lock entrance delays
@@ -730,7 +740,7 @@ export default function Work({ isMobile = false }) {
       <section
         ref={sectionRef}
         id="work"
-        className={`relative pt-10 pb-8 sm:py-20 lg:py-28 overflow-hidden bg-[#080808] z-10 ${
+        className={`relative min-h-[100svh] sm:min-h-0 pt-10 pb-8 sm:py-20 lg:py-28 overflow-hidden bg-[#080808] z-10 ${
           isMobile ? 'mt-0' : 'md:-mt-[100vh]'
         }`}
       >
@@ -906,10 +916,10 @@ export default function Work({ isMobile = false }) {
               </h3>
             </div>
 
-            {/* Dynamic Grid Layout: 4 Columns on Desktop with Reduced Tight Gaps */}
+            {/* Dynamic Grid Layout: 2 Columns on Mobile, 3 on Tablet, 4 on Desktop */}
             <div
               ref={gridRef}
-              className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-4 lg:gap-5 pb-16 perspective-[1000px]"
+              className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4 lg:gap-5 pb-16 perspective-[1000px]"
             >
               {filteredGallery.map((item, index) => (
                 <ModalGalleryCard

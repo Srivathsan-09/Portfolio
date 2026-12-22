@@ -22,7 +22,8 @@ export default function CinematicBackground() {
     let height = (canvas.height = window.innerHeight);
 
     const isTouch = window.matchMedia('(pointer: coarse)').matches;
-    const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isMobileViewport = window.innerWidth < 768;
+    const isStatic = isMobileViewport || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     // Pre-calculated cached gradients
     let gradEven = null;
@@ -107,7 +108,7 @@ export default function CinematicBackground() {
     let isVisible = !document.hidden;
     const handleVisibilityChange = () => {
       isVisible = !document.hidden;
-      if (isVisible && !isReduced) {
+      if (isVisible && !isStatic) {
         animationFrameId = requestAnimationFrame(render);
       }
     };
@@ -185,7 +186,7 @@ export default function CinematicBackground() {
         ctx.fill();
       });
 
-      if (!isReduced) {
+      if (!isStatic) {
         animationFrameId = requestAnimationFrame(render);
       }
     };

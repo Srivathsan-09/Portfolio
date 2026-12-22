@@ -120,6 +120,20 @@
   background: rgba(255, 152, 0, 0.65);
 }
 
+/* Disable decorative CSS animations & transitions on mobile for crisp, instant experience */
+@media (max-width: 767px) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.001ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 /* Keyframe Animations */
 @keyframes float {
   0%, 100% {

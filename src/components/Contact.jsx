@@ -27,6 +27,14 @@ export default function Contact() {
   const watermarkRef = useRef(null);
 
   useEffect(() => {
+    // Disable scroll entrance & parallax animations on mobile
+    if (window.innerWidth < 768) {
+      [tagRef.current, titleRef.current, buttonsRef.current, signatureRef.current]
+        .filter(Boolean)
+        .forEach((el) => gsap.set(el, { opacity: 1, x: 0, y: 0, scale: 1 }));
+      return;
+    }
+
     const ctx = gsap.context(() => {
       // 1. Text & Buttons Reveal
       const tl = gsap.timeline({
@@ -89,9 +97,9 @@ export default function Contact() {
   };
 
   return (
-    <section ref={sectionRef} id="contact" className="relative py-24 lg:py-36 overflow-hidden bg-[#080808]">
+    <section ref={sectionRef} id="contact" className="relative min-h-[100svh] sm:min-h-0 flex items-center py-20 sm:py-24 lg:py-36 overflow-hidden bg-[#080808]">
       {/* Seamless top blend from StoryStrip quote section */}
-      <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[#080808] via-[#080808]/90 to-transparent pointer-events-none z-0" />
+      <div className="absolute inset-x-0 top-0 h-12 sm:h-32 bg-gradient-to-b from-[#080808] via-[#080808]/50 sm:via-[#080808]/90 to-transparent pointer-events-none z-0" />
       <div className="absolute top-1/2 right-10 w-[500px] h-[500px] bg-[#FF9800]/10 rounded-full blur-[160px] pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-6 sm:pl-20 sm:pr-8 md:pl-24 md:pr-10 lg:pl-28 lg:pr-12 xl:pl-32 xl:pr-16 relative z-10">
