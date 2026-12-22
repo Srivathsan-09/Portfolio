@@ -29,6 +29,13 @@
     transform: translateZ(0);
     backface-visibility: hidden;
   }
+
+  /* Guaranteed full viewport height across Chrome, Safari, and Instagram In-App Browser */
+  .min-h-screen-safe {
+    min-height: 100vh;
+    min-height: 100svh;
+    min-height: 100dvh;
+  }
 }
 
 /* Custom Typography Classes */

@@ -1,4 +1,4 @@
-export const IMAGE_CACHE_NAME = 'portfolio-cache-v11';
+export const IMAGE_CACHE_NAME = 'portfolio-cache-v12';
 
 // Retains decoded HTMLImageElements in RAM so switching categories / reopening lightbox is instantaneous
 const memoryImageCache = new Map();

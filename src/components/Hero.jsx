@@ -108,7 +108,7 @@ export default function Hero({ scrollToSection }) {
       ref={sectionRef}
       id="hero"
       onMouseMove={handleMouseMove}
-      className="relative min-h-[100svh] w-full flex items-center overflow-hidden bg-[#080808]"
+      className="relative min-h-screen-safe w-full flex items-center overflow-hidden bg-[#080808]"
     >
       {/* =========================================================================
           CINEMATIC HERO BACKGROUND WITH MULTI-PANEL CURTAIN REVEAL

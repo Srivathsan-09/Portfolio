@@ -410,14 +410,14 @@ export default function StoryStrip() {
   }, []);
 
   return (
-    <section ref={sectionRef} id="story" className="relative min-h-[100svh] md:h-[140vh] my-0 overflow-visible select-none bg-[#080808]">
+    <section ref={sectionRef} id="story" className="relative min-h-screen-safe md:h-[140vh] my-0 overflow-visible select-none bg-[#080808]">
       {/* 
         PINNED VIEWPORT CONTAINER (Static full-screen on mobile, sticky 100vh on desktop)
         Scroll controls 3D animation timeline via GSAP ScrollTrigger scrub on desktop
       */}
       <div
         ref={pinContainerRef}
-        className="relative md:sticky md:top-0 min-h-[100svh] md:h-screen w-full flex items-center justify-center overflow-hidden perspective-[1200px] pointer-events-auto transform-gpu bg-[#080808]"
+        className="relative md:sticky md:top-0 min-h-screen-safe md:h-screen w-full flex items-center justify-center overflow-hidden perspective-[1200px] pointer-events-auto transform-gpu bg-[#080808]"
         style={{ perspective: '1200px' }}
       >
         {/* Seamless top blend with Work section (#080808) */}

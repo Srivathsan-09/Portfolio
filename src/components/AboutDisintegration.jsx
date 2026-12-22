@@ -255,7 +255,7 @@ const AboutDisintegration = forwardRef(function AboutDisintegration(
   // Mobile Render: Normal, static, independent section with ZERO transitions
   if (isMobile) {
     return (
-      <section id="about" className="relative w-full min-h-[100svh] bg-[#080808]">
+      <section id="about" className="relative w-full min-h-screen-safe bg-[#080808]">
         <AboutContent
           scrollToSection={scrollToSection}
           isInteractive={true}

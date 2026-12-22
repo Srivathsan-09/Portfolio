@@ -97,7 +97,7 @@ export default function Contact() {
   };
 
   return (
-    <section ref={sectionRef} id="contact" className="relative min-h-[100svh] sm:min-h-0 flex items-center py-20 sm:py-24 lg:py-36 overflow-hidden bg-[#080808]">
+    <section ref={sectionRef} id="contact" className="relative min-h-screen-safe sm:min-h-0 flex items-center py-20 sm:py-24 lg:py-36 overflow-hidden bg-[#080808]">
       {/* Seamless top blend from StoryStrip quote section */}
       <div className="absolute inset-x-0 top-0 h-12 sm:h-32 bg-gradient-to-b from-[#080808] via-[#080808]/50 sm:via-[#080808]/90 to-transparent pointer-events-none z-0" />
       <div className="absolute top-1/2 right-10 w-[500px] h-[500px] bg-[#FF9800]/10 rounded-full blur-[160px] pointer-events-none" />

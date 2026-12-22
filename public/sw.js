@@ -1,4 +1,4 @@
-const CACHE_NAME = 'portfolio-cache-v11';
+const CACHE_NAME = 'portfolio-cache-v12';
 
 // Critical core assets & 3D collection covers to pre-cache immediately on service worker installation
 const PRECACHE_ASSETS = [
@@ -87,7 +87,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // STRATEGY B: Content-Hashed Vite JS/CSS Bundles & Web Fonts — Cache-First
+  // STRATEGY B: Content-Hashed Vite JS/CSS Bundles & Web Fonts — Cache-First (never cache HTML fallback!)
   if (
     ASSETS_REGEX.test(url.pathname) ||
     FONT_REGEX.test(url.pathname) ||
@@ -97,9 +97,13 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       caches.open(CACHE_NAME).then((cache) => {
         return cache.match(request).then((cachedResponse) => {
-          if (cachedResponse) return cachedResponse;
+          const cachedType = cachedResponse?.headers.get('content-type') || '';
+          if (cachedResponse && !cachedType.includes('text/html')) {
+            return cachedResponse;
+          }
           return fetch(request).then((networkResponse) => {
-            if (networkResponse && networkResponse.status === 200) {
+            const netType = networkResponse?.headers.get('content-type') || '';
+            if (networkResponse && networkResponse.status === 200 && !netType.includes('text/html')) {
               cache.put(request, networkResponse.clone());
             }
             return networkResponse;
@@ -110,17 +114,19 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // STRATEGY C: Photographs & Image Assets — Cache-First (0ms repeat loads once opened!)
+  // STRATEGY C: Photographs & Image Assets — Cache-First (never cache HTML fallback!)
   if (IMAGE_REGEX.test(url.pathname) || url.pathname.includes('/images/')) {
     event.respondWith(
       caches.open(CACHE_NAME).then((cache) => {
         return cache.match(request).then((cachedResponse) => {
-          if (cachedResponse) {
+          const cachedType = cachedResponse?.headers.get('content-type') || '';
+          if (cachedResponse && !cachedType.includes('text/html')) {
             return cachedResponse;
           }
           return fetch(request)
             .then((networkResponse) => {
-              if (networkResponse && networkResponse.status === 200) {
+              const netType = networkResponse?.headers.get('content-type') || '';
+              if (networkResponse && networkResponse.status === 200 && !netType.includes('text/html')) {
                 cache.put(request, networkResponse.clone());
               }
               return networkResponse;
@@ -132,10 +138,10 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // STRATEGY D: HTML Navigation / Root Document — Network-First with Cache Fallback
+  // STRATEGY D: HTML Navigation / Root Document — Always Network-First (no stale HTTP cache!)
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request)
+      fetch(request, { cache: 'no-store' })
         .then((networkResponse) => {
           if (networkResponse && networkResponse.status === 200) {
             const responseClone = networkResponse.clone();

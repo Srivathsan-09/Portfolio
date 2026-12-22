@@ -740,7 +740,7 @@ export default function Work({ isMobile = false }) {
       <section
         ref={sectionRef}
         id="work"
-        className={`relative min-h-[100svh] sm:min-h-0 pt-10 pb-8 sm:py-20 lg:py-28 overflow-hidden bg-[#080808] z-10 ${
+        className={`relative min-h-screen-safe sm:min-h-0 pt-10 pb-8 sm:py-20 lg:py-28 overflow-hidden bg-[#080808] z-10 ${
           isMobile ? 'mt-0' : 'md:-mt-[100vh]'
         }`}
       >

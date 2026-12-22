@@ -255,9 +255,7 @@ export default function App() {
       <main className="relative z-10">
         {isMobile ? (
           <>
-            <section id="hero">
-              <Hero scrollToSection={handleNavigation} />
-            </section>
+            <Hero scrollToSection={handleNavigation} />
             <About scrollToSection={handleNavigation} isMobile={true} />
             <Work isMobile={true} />
             <StoryStrip />

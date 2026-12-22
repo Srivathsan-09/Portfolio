@@ -22,7 +22,7 @@ export default function AboutContent({
   bgWrapperRef,
 }) {
   return (
-    <div className="relative min-h-[100svh] w-full flex items-center overflow-hidden bg-[#080808] py-12 sm:py-24 lg:py-0 select-none">
+    <div className="relative min-h-screen-safe w-full flex items-center overflow-hidden bg-[#080808] py-12 sm:py-24 lg:py-0 select-none">
       {/* =========================================================================
           FULL-BLEED CINEMATIC PHOTOGRAPHIC BACKGROUND
          ========================================================================= */}
