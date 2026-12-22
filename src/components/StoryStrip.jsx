@@ -31,32 +31,6 @@ export default function StoryStrip() {
     const isMobile = window.innerWidth < 768;
     const isDesktop = window.innerWidth >= 1024 && !window.matchMedia('(pointer: coarse)').matches;
 
-    // Mobile: completely static, full visibility, zero scroll pinning or 3D animations
-    if (isMobile) {
-      const staticTargets = [
-        line1Ref.current,
-        storyBoxRef.current,
-        line3Ref.current,
-        soulBoxRef.current,
-        ...storyCharRefs.current,
-        ...soulCharRefs.current,
-      ].filter(Boolean);
-      gsap.set(staticTargets, {
-        opacity: 1,
-        scale: 1,
-        x: 0,
-        y: 0,
-        z: 0,
-        rotateX: 0,
-        rotateY: 0,
-        rotateZ: 0,
-        clearProps: 'transform',
-      });
-      if (glowAmberRef.current) gsap.set(glowAmberRef.current, { opacity: 0.7 });
-      if (glowOrangeRef.current) gsap.set(glowOrangeRef.current, { opacity: 0.7 });
-      return;
-    }
-
     const ctx = gsap.context(() => {
       // Scale Z-depth offsets for mobile safety
       const zScale = isMobile ? 0.35 : 1.0;
@@ -410,14 +384,14 @@ export default function StoryStrip() {
   }, []);
 
   return (
-    <section ref={sectionRef} id="story" className="relative min-h-screen-safe md:h-[140vh] my-0 overflow-visible select-none bg-[#080808]">
+    <section ref={sectionRef} id="story" className="relative h-[140vh] my-0 overflow-visible select-none bg-[#080808]">
       {/* 
-        PINNED VIEWPORT CONTAINER (Static full-screen on mobile, sticky 100vh on desktop)
-        Scroll controls 3D animation timeline via GSAP ScrollTrigger scrub on desktop
+        PINNED VIEWPORT CONTAINER (Sticky full-screen)
+        Scroll controls 3D animation timeline via GSAP ScrollTrigger scrub
       */}
       <div
         ref={pinContainerRef}
-        className="relative md:sticky md:top-0 min-h-screen-safe md:h-screen w-full flex items-center justify-center overflow-hidden perspective-[1200px] pointer-events-auto transform-gpu bg-[#080808]"
+        className="sticky top-0 min-h-screen-safe h-screen w-full flex items-center justify-center overflow-hidden perspective-[1200px] pointer-events-auto transform-gpu bg-[#080808]"
         style={{ perspective: '1200px' }}
       >
         {/* Seamless top blend with Work section (#080808) */}

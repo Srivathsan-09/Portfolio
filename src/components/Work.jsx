@@ -813,7 +813,7 @@ export default function Work({ isMobile = false }) {
             {/* RIGHT COLUMN: 3D Camera & Emerging Photographs Canvas */}
             <div
               ref={canvasContainerRef}
-              className="lg:col-span-8 flex items-center justify-center relative -mt-4 sm:mt-0 min-h-[560px] sm:min-h-[760px] lg:min-h-[720px] w-full"
+              className="lg:col-span-8 flex items-center justify-center relative -mt-2 sm:mt-0 min-h-[500px] sm:min-h-[760px] lg:min-h-[720px] w-full"
             >
               {shouldMount3D ? (
                 <React.Suspense fallback={<CameraSceneSkeleton />}>

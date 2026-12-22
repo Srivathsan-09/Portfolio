@@ -71,18 +71,18 @@ function SceneContent({
 
   const hasFivePlus = collections.length >= 5;
 
-  // Dynamic Camera & Card layout coordinates: centered high on mobile, balanced arch on desktop
+  // Dynamic Camera & Card layout coordinates: centered diamond on mobile, balanced arch on desktop
   const cameraPos = useMemo(() => (
     isMobile
-      ? [0, hasFivePlus ? 0.76 : 0.45, 0]
+      ? [hasFivePlus ? 0.08 : 0, 0, 0]
       : isTablet
       ? [0.22, hasFivePlus ? 0.28 : 0, 0]
       : [hasFivePlus ? 0.32 : 0.48, hasFivePlus ? 0.28 : 0, 0]
   ), [hasFivePlus, isMobile, isTablet]);
 
-  // Camera scale: large, prominent centerpiece (slightly trimmed for 5+ cards to preserve breathing room)
+  // Camera scale: prominent centerpiece sized cleanly between side cards on mobile
   const cameraScale = isMobile
-    ? (hasFivePlus ? 0.78 : 0.86)
+    ? (hasFivePlus ? 0.54 : 0.86)
     : isTablet
     ? (hasFivePlus ? 1.05 : 1.15)
     : (hasFivePlus ? 1.18 : 1.30);
@@ -99,7 +99,19 @@ function SceneContent({
     const total = collections.length;
     return collections.map((_, idx) => {
       if (isMobile) {
-        // Mobile layout: Top row snug under pills above camera, remaining cards neatly in centered rows below.
+        // Mobile 5-card layout: Top 2 cards, Left 1, Right 1, Down 1 surrounding the centered camera
+        if (total === 5) {
+          const mobileFive = [
+            { pos: [-0.86, 1.72, 0.40], rot: [0.05, 0.14, -0.02], scale: 0.68 },
+            { pos: [0.86, 1.72, 0.40], rot: [0.05, -0.14, 0.02], scale: 0.68 },
+            { pos: [-1.58, 0.0, 0.40], rot: [0.0, 0.18, 0.0], scale: 0.68 },
+            { pos: [1.58, 0.0, 0.40], rot: [0.0, -0.18, 0.0], scale: 0.68 },
+            { pos: [0.0, -1.72, 0.42], rot: [-0.05, 0.0, 0.0], scale: 0.68 },
+          ];
+          return mobileFive[idx];
+        }
+
+        // Scalable fallback for other card counts: Top row above camera, remaining cards centered below.
         const topCount = Math.min(2, total);
         const isTop = idx < topCount;
 
@@ -490,7 +502,7 @@ export default function CameraScene({ collections, openGalleryModal, isMobile: i
   return (
     <div
       ref={containerRef}
-      className="relative w-full h-[560px] sm:h-[760px] lg:h-[750px] xl:h-[790px] select-none"
+      className="relative w-full h-[500px] sm:h-[760px] lg:h-[750px] xl:h-[790px] select-none"
     >
       <Canvas
         frameloop={isMobile ? 'demand' : isSectionInView ? 'always' : 'demand'}
@@ -499,7 +511,7 @@ export default function CameraScene({ collections, openGalleryModal, isMobile: i
             0,
             0,
             isMobile
-              ? (hasFivePlus ? 8.4 : 8.2)
+              ? (hasFivePlus ? 7.2 : 8.2)
               : isTablet
               ? (hasFivePlus ? 9.4 : 8.6)
               : (hasFivePlus ? 9.4 : 8.8),
