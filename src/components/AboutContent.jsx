@@ -22,7 +22,7 @@ export default function AboutContent({
   bgWrapperRef,
 }) {
   return (
-    <div className="relative min-h-screen w-full flex items-center overflow-hidden bg-[#080808] py-28 lg:py-0 select-none">
+    <div className="relative min-h-[82svh] sm:min-h-screen w-full flex items-center overflow-hidden bg-[#080808] py-12 sm:py-24 lg:py-0 select-none">
       {/* =========================================================================
           FULL-BLEED CINEMATIC PHOTOGRAPHIC BACKGROUND
          ========================================================================= */}
@@ -59,24 +59,24 @@ export default function AboutContent({
           }}
         />
 
-        {/* Mobile Gradient */}
+        {/* Mobile Gradient: Lightened so portrait remains clearly visible head-to-toe */}
         <div
           className="absolute inset-0 pointer-events-none sm:hidden"
           style={{
             background:
-              'linear-gradient(180deg, rgba(8,8,8,0.7) 0%, rgba(8,8,8,0.2) 28%, rgba(8,8,8,0.6) 55%, rgba(8,8,8,0.95) 80%, #080808 100%)',
+              'linear-gradient(180deg, rgba(8,8,8,0.32) 0%, rgba(8,8,8,0.12) 28%, rgba(8,8,8,0.35) 60%, rgba(8,8,8,0.58) 88%, #080808 100%)',
           }}
         />
 
-        {/* Top & bottom edge blending */}
-        <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#080808] via-[#080808]/80 to-transparent pointer-events-none z-[5]" />
-        <div className="absolute inset-x-0 bottom-0 h-44 sm:h-64 bg-gradient-to-t from-[#080808] via-[#080808]/95 via-45% to-transparent pointer-events-none z-[5]" />
+        {/* Top & bottom edge blending (compact on mobile for smooth seam without heavy black bars) */}
+        <div className="absolute inset-x-0 top-0 h-10 sm:h-28 bg-gradient-to-b from-[#080808] via-[#080808]/40 sm:via-[#080808]/80 to-transparent pointer-events-none z-[5]" />
+        <div className="absolute inset-x-0 bottom-0 h-12 sm:h-64 bg-gradient-to-t from-[#080808] via-[#080808]/40 sm:via-[#080808]/95 sm:via-45% to-transparent pointer-events-none z-[5]" />
       </div>
 
       {/* =========================================================================
           ABOUT TEXT & NARRATIVE
          ========================================================================= */}
-      <div className="relative z-10 w-full max-w-[1560px] mx-auto px-6 sm:pl-20 sm:pr-8 md:pl-24 md:pr-10 lg:pl-28 lg:pr-12 xl:pl-32 xl:pr-16 py-12 lg:py-24 flex lg:justify-start">
+      <div className="relative z-10 w-full max-w-[1560px] mx-auto px-6 sm:pl-20 sm:pr-8 md:pl-24 md:pr-10 lg:pl-28 lg:pr-12 xl:pl-32 xl:pr-16 py-6 sm:py-12 lg:py-24 flex lg:justify-start">
         <div className="max-w-xl xl:max-w-xl flex flex-col justify-center lg:mr-auto lg:ml-2 xl:ml-6">
 
           {/* Label: Warm orange accent line + ABOUT ME */}

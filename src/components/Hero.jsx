@@ -105,7 +105,7 @@ export default function Hero({ scrollToSection }) {
       ref={sectionRef}
       id="hero"
       onMouseMove={handleMouseMove}
-      className="relative min-h-screen w-full flex items-center overflow-hidden bg-[#080808]"
+      className="relative min-h-[82svh] sm:min-h-screen w-full flex items-center overflow-hidden bg-[#080808]"
     >
       {/* =========================================================================
           CINEMATIC HERO BACKGROUND WITH MULTI-PANEL CURTAIN REVEAL
@@ -154,24 +154,24 @@ export default function Hero({ scrollToSection }) {
           }}
         />
 
-        {/* Mobile Gradient: Balanced vertical fade keeping photographer & sunset golden hour clearly visible */}
+        {/* Mobile Gradient: Light balanced fade keeping photographer & sunset clearly visible */}
         <div
           className="absolute inset-0 pointer-events-none sm:hidden"
           style={{
             background:
-              'linear-gradient(180deg, rgba(8,8,8,0.72) 0%, rgba(8,8,8,0.45) 32%, rgba(8,8,8,0.2) 58%, rgba(8,8,8,0.85) 86%, #080808 100%)',
+              'linear-gradient(180deg, rgba(8,8,8,0.40) 0%, rgba(8,8,8,0.22) 35%, rgba(8,8,8,0.20) 65%, rgba(8,8,8,0.52) 88%, #080808 100%)',
           }}
         />
 
-        {/* Subtle top & bottom edge blending */}
-        <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#080808]/90 to-transparent pointer-events-none" />
-        <div className="absolute inset-x-0 bottom-0 h-36 sm:h-44 bg-gradient-to-t from-[#080808] via-[#080808]/90 to-transparent pointer-events-none z-[5]" />
+        {/* Subtle top & bottom edge blending (compact on mobile to preserve full photo visibility) */}
+        <div className="absolute inset-x-0 top-0 h-14 sm:h-24 bg-gradient-to-b from-[#080808]/75 sm:from-[#080808]/90 to-transparent pointer-events-none" />
+        <div className="absolute inset-x-0 bottom-0 h-12 sm:h-44 bg-gradient-to-t from-[#080808] via-[#080808]/40 sm:via-[#080808]/90 to-transparent pointer-events-none z-[5]" />
       </div>
 
       {/* =========================================================================
           HERO TEXT & INTERACTIVE CONTENT (Layered Directly Over the Photo)
          ========================================================================= */}
-      <div className="relative z-10 w-full max-w-7xl mx-auto px-6 sm:pl-20 sm:pr-8 md:pl-24 md:pr-10 lg:pl-28 lg:pr-12 xl:pl-32 xl:pr-16 pt-28 pb-16 lg:pt-36 lg:pb-24">
+      <div className="relative z-10 w-full max-w-7xl mx-auto px-6 sm:pl-20 sm:pr-8 md:pl-24 md:pr-10 lg:pl-28 lg:pr-12 xl:pl-32 xl:pr-16 pt-24 pb-10 sm:pt-28 sm:pb-16 lg:pt-36 lg:pb-24">
         <div className="max-w-xl xl:max-w-xl flex flex-col justify-center">
 
           {/* Label: Warm cinematic orange accent line + VISUAL STORYTELLER */}

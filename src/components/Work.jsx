@@ -14,7 +14,7 @@ const CameraScene = React.lazy(() => import('./work3d/CameraScene'));
 
 function CameraSceneSkeleton() {
   return (
-    <div className="relative w-full h-[580px] sm:h-[640px] lg:h-[720px] flex items-center justify-center rounded-2xl overflow-hidden select-none">
+    <div className="relative w-full h-[540px] sm:h-[640px] lg:h-[720px] flex items-center justify-center rounded-2xl overflow-hidden select-none">
       <div className="absolute w-72 h-72 rounded-full bg-[#FF9800]/8 blur-[120px] animate-pulse pointer-events-none" />
       <div className="relative flex flex-col items-center gap-3 text-white/40">
         <div className="w-16 h-16 rounded-full border border-white/10 flex items-center justify-center">
@@ -489,7 +489,8 @@ export default function Work({ isMobile = false }) {
   }, [selectedPhoto, filteredGallery]);
 
   const openGalleryModal = (catId = 'ALL') => {
-    setModalFilter(catId.toUpperCase());
+    const normalized = String(catId || 'ALL').trim().toUpperCase();
+    setModalFilter(normalized);
     setActiveCategoryModal(true);
   };
 
@@ -729,19 +730,19 @@ export default function Work({ isMobile = false }) {
       <section
         ref={sectionRef}
         id="work"
-        className={`relative py-20 lg:py-28 overflow-hidden bg-[#080808] z-10 ${
+        className={`relative pt-10 pb-8 sm:py-20 lg:py-28 overflow-hidden bg-[#080808] z-10 ${
           isMobile ? 'mt-0' : 'md:-mt-[100vh]'
         }`}
       >
-        {/* Smooth top blend from #080808 for completely seamless transition from About section */}
-        <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-[#080808] via-[#080808]/90 to-transparent pointer-events-none z-0" />
+        {/* Smooth top blend from #080808 (compact on mobile to eliminate large dark gap) */}
+        <div className="absolute inset-x-0 top-0 h-12 sm:h-40 bg-gradient-to-b from-[#080808] via-[#080808]/60 sm:via-[#080808]/90 to-transparent pointer-events-none z-0" />
         {/* Smooth bottom blend from #080808 for completely seamless transition into StoryStrip */}
-        <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#080808] via-[#080808]/90 to-transparent pointer-events-none z-0" />
+        <div className="absolute inset-x-0 bottom-0 h-14 sm:h-40 bg-gradient-to-t from-[#080808] via-[#080808]/60 sm:via-[#080808]/90 to-transparent pointer-events-none z-0" />
         <div className="absolute top-1/4 right-1/4 w-[450px] h-[450px] bg-[#FF9800]/8 rounded-full blur-[160px] pointer-events-none" />
 
         <div className="max-w-[1560px] mx-auto px-6 sm:pl-20 sm:pr-8 md:pl-24 md:pr-10 lg:pl-28 lg:pr-12 xl:pl-32 xl:pr-16 relative z-10 w-full">
           
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 sm:gap-6 lg:gap-12 items-center">
             
             {/* LEFT COLUMN: Title & Visual Identity (Desktop Left / Mobile Top) */}
             <div className="lg:col-span-4 flex flex-col justify-center">
@@ -768,12 +769,12 @@ export default function Work({ isMobile = false }) {
               </div>
 
               {/* Supporting Text */}
-              <p ref={subtextRef} className="text-sm sm:text-base text-[#A0A0A0] leading-relaxed font-light mb-8 max-w-md">
+              <p ref={subtextRef} className="text-sm sm:text-base text-[#A0A0A0] leading-relaxed font-light mb-5 sm:mb-8 max-w-md">
                 Every photograph tells a story. Explore the moments, places and perspectives I've captured through my lens.
               </p>
 
               {/* Minimal CTA */}
-              <div className="mb-8">
+              <div className="mb-5 sm:mb-8">
                 <button
                   onClick={() => openGalleryModal('ALL')}
                   className="inline-flex items-center gap-3 px-6 sm:px-7 py-3 sm:py-3.5 rounded-full bg-gradient-to-r from-[#FF9800] via-[#FFB02E] to-[#FFA726] text-black font-bold text-xs sm:text-sm tracking-wider uppercase shadow-[0_0_20px_rgba(255,152,0,0.4)] hover:shadow-[0_0_30px_rgba(255,152,0,0.65)] hover:scale-[1.02] transition-all cursor-pointer group"
@@ -784,7 +785,7 @@ export default function Work({ isMobile = false }) {
               </div>
 
               {/* Quick Collection Category Badges */}
-              <div className="flex flex-wrap gap-2 pt-6 border-t border-white/10 max-w-md">
+              <div className="flex flex-wrap gap-2 pt-4 sm:pt-6 border-t border-white/10 max-w-md">
                 {workCards.map((card) => (
                   <button
                     key={card.id}
@@ -802,7 +803,7 @@ export default function Work({ isMobile = false }) {
             {/* RIGHT COLUMN: 3D Camera & Emerging Photographs Canvas */}
             <div
               ref={canvasContainerRef}
-              className="lg:col-span-8 flex items-center justify-center relative min-h-[740px] sm:min-h-[760px] lg:min-h-[720px] w-full"
+              className="lg:col-span-8 flex items-center justify-center relative -mt-4 sm:mt-0 min-h-[560px] sm:min-h-[760px] lg:min-h-[720px] w-full"
             >
               {shouldMount3D ? (
                 <React.Suspense fallback={<CameraSceneSkeleton />}>

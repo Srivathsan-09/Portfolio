@@ -70,10 +70,10 @@ function SceneContent({
 
   const hasFivePlus = collections.length >= 5;
 
-  // Dynamic Camera & Card layout coordinates: centered on mobile, right-aligned on desktop
+  // Dynamic Camera & Card layout coordinates: centered high on mobile, balanced arch on desktop
   const cameraPos = useMemo(() => (
     isMobile
-      ? [0, hasFivePlus ? 0.15 : 0, 0]
+      ? [0, hasFivePlus ? 0.76 : 0.45, 0]
       : isTablet
       ? [0.22, hasFivePlus ? 0.28 : 0, 0]
       : [hasFivePlus ? 0.32 : 0.48, hasFivePlus ? 0.28 : 0, 0]
@@ -81,7 +81,7 @@ function SceneContent({
 
   // Camera scale: large, prominent centerpiece (slightly trimmed for 5+ cards to preserve breathing room)
   const cameraScale = isMobile
-    ? (hasFivePlus ? 0.84 : 0.90)
+    ? (hasFivePlus ? 0.78 : 0.86)
     : isTablet
     ? (hasFivePlus ? 1.05 : 1.15)
     : (hasFivePlus ? 1.18 : 1.30);
@@ -98,17 +98,17 @@ function SceneContent({
     const total = collections.length;
     return collections.map((_, idx) => {
       if (isMobile) {
-        // Mobile layout: Top row above camera, remaining cards neatly in centered rows below.
+        // Mobile layout: Top row snug under pills above camera, remaining cards neatly in centered rows below.
         const topCount = Math.min(2, total);
         const isTop = idx < topCount;
 
         if (isTop) {
           const x = topCount === 1 ? 0 : idx === 0 ? -1.00 : 1.00;
-          const y = hasFivePlus ? 1.88 : 1.62;
+          const y = hasFivePlus ? 2.52 : 2.05;
           return {
             pos: [x, y, 0.40],
             rot: [0.06, idx === 0 ? 0.13 : -0.13, idx === 0 ? -0.02 : 0.02],
-            scale: hasFivePlus ? 0.76 : 1.0,
+            scale: hasFivePlus ? 0.74 : 0.94,
           };
         }
 
@@ -119,7 +119,7 @@ function SceneContent({
         const cardsInThisRow = Math.min(2, bottomTotal - row * 2);
 
         const x = cardsInThisRow === 1 ? 0 : col === 0 ? -1.00 : 1.00;
-        const y = (hasFivePlus ? -1.52 : -1.62) - row * (hasFivePlus ? 1.82 : 1.55);
+        const y = (hasFivePlus ? -0.78 : -1.15) - row * (hasFivePlus ? 1.72 : 1.55);
         const z = 0.40;
 
         const rotX = -0.05;
@@ -129,7 +129,7 @@ function SceneContent({
         return {
           pos: [x, y, z],
           rot: [rotX, rotY, rotZ],
-          scale: hasFivePlus ? 0.76 : 1.0,
+          scale: hasFivePlus ? 0.74 : 0.94,
         };
       }
 
@@ -328,10 +328,10 @@ function SceneContent({
 
     let st;
     if (triggerEl) {
-      // Cards emerge ONLY upon reaching the Work page; reverse back into camera when scrolling up to About
+      // Cards emerge upon reaching the Work page; reverse back into camera when scrolling up to About
       st = ScrollTrigger.create({
         trigger: triggerEl,
-        start: isMobile ? 'top 55%' : 'top 80px',
+        start: isMobile ? 'top 80%' : 'top 80px',
         end: 'bottom 10%',
         toggleActions: 'play none none reverse',
         animation: tl,
@@ -350,13 +350,13 @@ function SceneContent({
     };
   }, [cameraPos, collections, isMobile, lensOrigin, reducedMotion, targetCoordinates]);
 
-  // Handle cinematic card selection transition into gallery modal
+  // Handle cinematic card selection transition into that specific gallery modal
   const handleCardClick = (categoryTitle, idx) => {
     setActiveCardClick(idx);
     setTimeout(() => {
       openGalleryModal(categoryTitle);
-      setTimeout(() => setActiveCardClick(null), 300);
-    }, 250);
+      setTimeout(() => setActiveCardClick(null), 260);
+    }, 180);
   };
 
   return (
@@ -479,7 +479,7 @@ export default function CameraScene({ collections, openGalleryModal, isMobile: i
   return (
     <div
       ref={containerRef}
-      className="relative w-full h-[740px] sm:h-[760px] lg:h-[750px] xl:h-[790px] select-none"
+      className="relative w-full h-[560px] sm:h-[760px] lg:h-[750px] xl:h-[790px] select-none"
     >
       <Canvas
         frameloop={isSectionInView ? 'always' : 'demand'}
@@ -488,7 +488,7 @@ export default function CameraScene({ collections, openGalleryModal, isMobile: i
             0,
             0,
             isMobile
-              ? (hasFivePlus ? 10.6 : 8.9)
+              ? (hasFivePlus ? 8.4 : 8.2)
               : isTablet
               ? (hasFivePlus ? 9.4 : 8.6)
               : (hasFivePlus ? 9.4 : 8.8),
